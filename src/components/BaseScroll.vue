@@ -1,5 +1,5 @@
-<script setup>
-import {ref, onMounted, onBeforeUnmount, watch, nextTick} from "vue"
+<script lang="ts" setup>
+import {ref, onMounted, onBeforeUnmount, watch, nextTick, defineProps, defineExpose} from "vue"
 
 const props = defineProps({
   data: {
@@ -114,7 +114,6 @@ const stopScroll = () => {
 }
 
 const reset = () => {
-  debugger
   stopScroll()
   offset.value = 0
   callCount.value = 0

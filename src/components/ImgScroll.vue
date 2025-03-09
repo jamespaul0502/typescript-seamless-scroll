@@ -1,20 +1,31 @@
-<script lang="ts" setup>
-import { reactive } from "vue";
-import vue3ScrollSeamless from "./seamlessScroll.vue";
-let list = reactive([1, 2, 3, 4, 5, 6]);
-const classOptions = {
+<script setup>
+import { reactive, ref } from "vue";
+import SeamlessScroll from "./SeamlessScroll.vue";
+const list = ref([]);
+const dataLength = ref(0);
+
+const classOptions = ref({
   limitMoveNum: 1,
   direction: 3,
-};
-
+});
 let handleCilck = (e) => {
   console.log(e.target);
 };
+
+const updateInput = (e) => {
+  console.log(e.target);
+  dataLength.value = Number(e.target.value)
+}
+
+const initTestData = (direction) => {
+  list.value = Array.from({ length: dataLength.value }, (_, i) => (i))
+  classOptions.value.direction = direction
+}
 </script>
 
 <template>
   <div class="demo">
-    <vue3ScrollSeamless
+    <SeamlessScroll
       class="scroll-wrap"
       :classOptions="classOptions"
       :dataList="list"
@@ -31,7 +42,16 @@ let handleCilck = (e) => {
           />
         </li>
       </ul>
-    </vue3ScrollSeamless>
+    </SeamlessScroll>
+  </div>
+  <div>
+    <input @change="updateInput">
+    <button @click="initTestData(3)">
+      初始化数据-测试向右滚动
+    </button>
+    <button @click="initTestData(2)">
+      初始化数据-测试向左滚动
+    </button>
   </div>
 </template>
 <style scoped>

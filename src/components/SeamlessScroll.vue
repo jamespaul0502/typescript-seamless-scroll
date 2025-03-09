@@ -9,17 +9,33 @@ import {
   computed,
   ref,
   reactive,
+  defineProps,
+  defineEmits,
+  defineExpose
 } from "vue";
 
 animationFrame();
 
 // ref参数
-const slotList = ref<HTMLElement | null>(null); // 插槽dom 参数
-const wrap = ref<HTMLElement | null>(null); // 最外层盒子
-const realBox = ref<HTMLElement | null>(null); //  实际滚动的区域
+const slotList = ref<HTMLDivElement | null>(null); // 插槽dom 参数
+const wrap = ref<HTMLDivElement | null>(null); // 最外层盒子
+const realBox = ref<HTMLDivElement | null>(null); //  实际滚动的区域
+const copyHtml = ref<string | null>(null); // copy插槽滚动数据
 
-let copyHtml = ref<string>(), // copy插槽滚动数据
-  initData = reactive({
+interface initDataModal {
+  xPos: number; // 单步滚动的距离
+  yPos: number; // 单步滚动的距离
+  delay: number; // 过渡动画类型
+  ease: string; //  过渡动画类型
+  height: number; //  最外层盒子高度
+  width: number; // 最外层盒子宽度
+  realBoxWidth: number; // 内容实际宽度
+  realBoxHeight: number; // 内容实际高度
+  isHover: boolean; // 鼠标移动 控制无缝滚动暂停
+  reqFrame: number | null; // move动画的animationFrame定时器
+  singleWaitTime: ReturnType<typeof setTimeout> | null;
+}
+const initData = reactive<initDataModal>({
     xPos: 0, // 单步滚动的距离
     yPos: 0, // 单步滚动的距离
     delay: 0, // 过渡动画类型
@@ -28,7 +44,7 @@ let copyHtml = ref<string>(), // copy插槽滚动数据
     width: 0, // 最外层盒子宽度
     realBoxWidth: 0, // 内容实际宽度
     realBoxHeight: 0, // 内容实际高度
-    isHover: false, // 鼠标移动 控制无缝滚动暂停
+    isHover: true, // 鼠标移动 控制无缝滚动暂停
     reqFrame: null, // move动画的animationFrame定时器
     singleWaitTime: null, // 步骤动画定时器
   });
@@ -133,9 +149,11 @@ const hoverStopSwitch = computed(
 
 // 获取当前页面字体大小
 const baseFontSize = computed(() =>
-  options.value.isSingleRemUnit
-    ? parseInt(window.getComputedStyle(document.documentElement, null).fontSize)
-    : 1
+    options.value.isSingleRemUnit
+        ? parseInt(
+            window.getComputedStyle(document.documentElement).fontSize || '16px' // 省略第二个参数并添加默认值
+        )
+        : 1
 ).value;
 const realSingleStopWidth = computed(
   () => options.value.singleWidth * baseFontSize
@@ -145,7 +163,7 @@ const realSingleStopHeight = computed(
 ).value;
 // 单步滚动
 const step = computed(() => {
-  let singleStep: number;
+  let singleStep;
   let step = options.value.step;
   if (isHorizontal) {
     // 判断上下滚动  还是左右
@@ -187,22 +205,22 @@ watch(autoPlay, (newBol) => {
 });
 
 // 重置滚动动画
-function reset() {
+const reset = ()  => {
   _cancle();
   _initMove();
 }
 
 // 鼠标移入
-function changeEnter() {
+const changeEnter = ()  =>  {
   if (hoverStopSwitch.value) _stopMove();
 }
 // 鼠标移出
-function changeLeave() {
+const changeLeave = ()  =>   {
   if (hoverStopSwitch.value) _startMove();
 }
 
 //  数据超过100条提示
-function _dataWarm(data: unknown[]) {
+const _dataWarm = (data: any[])  =>  {
   if (data.length > 100) {
     console.warn(
       `数据达到了${data.length}条有点多哦~,可能会造成部分老旧浏览器卡顿。`
@@ -211,52 +229,53 @@ function _dataWarm(data: unknown[]) {
 }
 
 // 初始化滚动
-async function _initMove() {
-  await nextTick();
-  const { switchDelay } = options.value;
-  _dataWarm(Props.dataList);
-  copyHtml.value = ""; // 清空 copyHtml
+const _initMove = ()  =>   {
+  nextTick(() => {
+    const { switchDelay } = options.value;
+    _dataWarm(Props.dataList);
+    copyHtml.value = ""; // 清空 copyHtml
 
-  //  默认是false  ---  true 左右滚动 获取wrap盒子宽高 :
-  if (isHorizontal) {
-    initData.height = wrap.value.offsetHeight;
-    initData.width = wrap.value.offsetWidth;
-    let slotListWidth = slotList.value.offsetWidth; // 滚动最大宽度
-    if (autoPlay.value) {
-      // 水平滚动设置warp width
-      // 修正offsetWidth四舍五入
-      slotListWidth = slotListWidth * 2 + 1;
+    //  默认是false  ---  true 左右滚动 获取wrap盒子宽高 :
+    if (isHorizontal && wrap.value) {
+      initData.height = wrap.value.offsetHeight;
+      initData.width = wrap.value.offsetWidth;
+      let slotListWidth = slotList.value.offsetWidth; // 滚动最大宽度
+      if (autoPlay.value) {
+        // 水平滚动设置warp width
+        // 修正offsetWidth四舍五入
+        slotListWidth = slotListWidth * 2 + 1;
+      }
+      realBox.value.style.width = slotListWidth + "px";
+      initData.realBoxWidth = slotListWidth;
     }
-    realBox.value.style.width = slotListWidth + "px";
-    initData.realBoxWidth = slotListWidth;
-  }
-  if (autoPlay.value) {
-    initData.ease = "ease-in";
-    initData.delay = 0;
-  } else {
-    initData.ease = "linear";
-    initData.delay = switchDelay;
-    return;
-  }
+    if (autoPlay.value) {
+      initData.ease = "ease-in";
+      initData.delay = 0;
+    } else {
+      initData.ease = "linear";
+      initData.delay = switchDelay;
+      return;
+    }
 
-  // 是否可以滚动判断
-  if (scrollSwitch.value) {
-    let initTimer = null;
-    copyHtml.value = slotList.value.innerHTML;
-    if (initTimer) clearTimeout(initTimer);
-    initTimer = setTimeout(() => {
-      initData.realBoxHeight = realBox.value.offsetHeight;
-      _move();
-    }, 0);
-  } else {
-    _cancle(); // 停止执行动画
-    initData.xPos = 0;
-    initData.yPos = 0;
-  }
+    // 是否可以滚动判断
+    if (scrollSwitch.value) {
+      let initTimer = null;
+      copyHtml.value = slotList.value.innerHTML;
+      if (initTimer) clearTimeout(initTimer);
+      initTimer = setTimeout(() => {
+        initData.realBoxHeight = realBox.value.offsetHeight;
+        _move();
+      }, 0);
+    } else {
+      _cancle(); // 停止执行动画
+      initData.xPos = 0;
+      initData.yPos = 0;
+    }
+  })
 }
 
 // 执行动画  move
-function _move() {
+const _move = () => {
   // 鼠标移入时停止动画
   if (initData.isHover) return;
   _cancle(); //进入move立即先清除动画 防止频繁touchMove导致多动画同时进行
@@ -324,22 +343,25 @@ function _move() {
 }
 
 // 清除动画
-function _cancle() {
-  cancelAnimationFrame(initData.reqFrame || null);
+const _cancle = () => {
+  cancelAnimationFrame(initData.reqFrame ?? undefined);
 }
 
 // 鼠标移进 停止动画
-function _stopMove() {
+const _stopMove = () => {
   initData.isHover = true; //关闭_move
   // 防止频频hover进出单步滚动,导致定时器乱掉
   if (initData.singleWaitTime) clearTimeout(initData.singleWaitTime);
   _cancle();
 }
 // 鼠标移出  开启动画
-function _startMove() {
+const _startMove = () =>  {
   initData.isHover = false; //开启_move
   _move();
 }
+defineExpose({
+  reset
+});
 </script>
 
 <template>

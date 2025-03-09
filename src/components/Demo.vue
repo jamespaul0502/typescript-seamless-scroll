@@ -1,6 +1,6 @@
 <script setup>
 import {ref} from "vue"
-import Scroll from "./Scroll.vue"
+import Scroll from "./BaseScroll.vue"
 
 const data = ref([])
 const dataLength = ref(0)
@@ -32,11 +32,6 @@ const initTestData2 = () => {
 
 const updateInput = (e) => {
   dataLength.value = Number(e.target.value)
-}
-
-const flag = ref(1)
-const swtichTab = (index) => {
-  flag.value = index
 }
 
 </script>
