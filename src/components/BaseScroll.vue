@@ -98,18 +98,38 @@ const load = () => {
   }
 }
 
+// const startScroll = () => {
+//   if (!interval.value && target.value && localData.value.length > 0) {
+//     markerElement.value = target.value.querySelector(`.item-marker`);
+//     console.log(markerElement.value)
+//     interval.value = setInterval(load, SCROLL_SPEED)
+//   }
+// }
+//
+// const stopScroll = () => {
+//   if (interval.value) {
+//     clearInterval(interval.value)
+//     interval.value = null
+//   }
+// }
+
+const animationFrameId = ref<number | null>(null)
+
 const startScroll = () => {
-  if (!interval.value && target.value && localData.value.length > 0) {
+  if (!animationFrameId.value && target.value && localData.value.length > 0) {
     markerElement.value = target.value.querySelector(`.item-marker`);
-    console.log(markerElement.value)
-    interval.value = setInterval(load, SCROLL_SPEED)
+    const scroll = () => {
+      load()
+      animationFrameId.value = requestAnimationFrame(scroll)
+    }
+    animationFrameId.value = requestAnimationFrame(scroll)
   }
 }
 
 const stopScroll = () => {
-  if (interval.value) {
-    clearInterval(interval.value)
-    interval.value = null
+  if (animationFrameId.value) {
+    cancelAnimationFrame(animationFrameId.value)
+    animationFrameId.value = null
   }
 }
 

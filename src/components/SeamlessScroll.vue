@@ -53,7 +53,7 @@ const initData = reactive<initDataModal>({
 const defaultOption = {
   step: 1, //步长
   limitMoveNum: 5, //启动无缝滚动最小数据数
-  hoverStop: true, //是否启用鼠标hover控制
+  hoverStop: false, //是否启用鼠标hover控制
   direction: 1, // 0 往下 1 往上 2向左 3向右
   openTouch: true, //开启移动端touch
   singleHeight: 0, //单条数据高度有值hoverStop关闭
