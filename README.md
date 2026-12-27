@@ -16,13 +16,21 @@
 
 内置基于 Vue 3 + TypeScript 打造的交互式 Playground，提供 **8 个完整场景示例**（执行 `pnpm dev` 即可在本地体验全部演示与实时调参）：
 
-| 01 综合交互实验室（全参数调控与实时遥测） | 03 横向图片卡片与原生点击（`copyNum="auto"`） |
+| 01 综合交互实验室（全参数调控与实时遥测） | 02 外部控制与多行换行（空态启动与不等高自适应） |
 | :---: | :---: |
-| ![综合交互实验室](./docs/assets/preview-live-lab.png) | ![横向图片卡片与点击](./docs/assets/preview-image-cards.png) |
+| ![综合交互实验室](./docs/assets/preview-live-lab.png) | ![外部控制与多行换行](./docs/assets/preview-control-wrap.png) |
 
-| 06 ECharts 动态图表无缝滚动（主/克隆双轨道活图表） | 08 单步停顿公告栏 & Headless `useSeamlessScroll` |
+| 03 横向图片卡片与原生点击（`copyNum="auto"`） | 04 纵向诗词上下切换（水调歌头与数量门控） |
 | :---: | :---: |
-| ![ECharts 动态图表无缝滚动](./docs/assets/preview-echarts.png) | ![单步停顿公告栏与 Composable](./docs/assets/preview-single-step.png) |
+| ![横向图片卡片与点击](./docs/assets/preview-image-cards.png) | ![纵向诗词上下切换](./docs/assets/preview-poetry-scroll.png) |
+
+| 05 横向向右卡片（反向零跳变起跑与切换） | 06 ECharts 动态图表无缝滚动（主/克隆双轨道活图表） |
+| :---: | :---: |
+| ![横向向右卡片](./docs/assets/preview-right-cards.png) | ![ECharts 动态图表无缝滚动](./docs/assets/preview-echarts.png) |
+
+| 07 原地更新与动态追加（响应式修改与 push 扩展） | 08 单步停顿公告栏 & Headless `useSeamlessScroll` |
+| :---: | :---: |
+| ![原地更新与动态追加](./docs/assets/preview-dynamic-data.png) | ![单步停顿公告栏与 Composable](./docs/assets/preview-single-step.png) |
 
 ---
 
@@ -64,6 +72,68 @@ yarn add typescript-seamless-scroll
 > ```ts
 > import 'typescript-seamless-scroll/style.css'
 > ```
+
+---
+
+## 目录结构
+
+```text
+TypescriptSeamlessScroll/
+├── src/
+│   ├── components/
+│   │   └── SeamlessScroll.vue        # 核心无缝滚动组件
+│   ├── composables/
+│   │   └── useSeamlessScroll.ts      # Headless 滚动引擎 Composable
+│   ├── types.ts                      # 完整 TypeScript 类型定义
+│   ├── utils.ts                      # 纯工具函数与 SSR 安全守卫
+│   └── index.ts                      # 库入口（组件、插件、Composable、类型导出）
+├── playground/                       # 本地交互式演示站点（含 8 项多场景示例与 ECharts 演示）
+├── docs/assets/                      # README 界面预览截图
+├── tests/                            # Vitest 单元测试套件（utils / composable / component）
+├── vite.config.ts                    # 库模式（ESM/CJS/UMD + d.ts）与演示站构建配置
+├── vitest.config.ts                  # Vitest + happy-dom 测试配置
+├── eslint.config.js                  # ESLint 9 Flat Config
+├── tsconfig.lib.json                 # 组件库类型检查配置
+├── tsconfig.app.json                 # Playground 与测试类型检查配置
+├── package.json
+├── LICENSE
+└── README.md
+```
+
+---
+
+## 本地开发、测试与构建
+
+本项目使用 **pnpm** 管理依赖与脚本：
+
+```bash
+# 安装依赖
+pnpm install
+
+# 启动本地交互式 Playground 开发服务器
+pnpm dev
+
+# 运行单元测试（单次执行 / 监听模式）
+pnpm test:run
+pnpm test
+
+# TypeScript 类型检查（同时校验组件库与 Playground/测试）
+pnpm typecheck
+
+# ESLint 代码规范检查
+pnpm lint
+
+# 构建组件库产物（输出至 dist/：index.js, index.cjs, index.umd.js, index.d.ts, style.css）
+pnpm build:lib
+# 或直接执行默认构建命令（等价于 pnpm build:lib）
+pnpm build
+
+# 构建交互式 Playground 静态站点（输出至 dist-demo/）
+pnpm build:demo
+
+# 本地预览构建后的 Playground
+pnpm preview
+```
 
 ---
 
@@ -627,68 +697,6 @@ function jumpAnimated() {
     {{ item.text }}
   </div>
 </SeamlessScroll>
-```
-
----
-
-## 目录结构
-
-```text
-TypescriptSeamlessScroll/
-├── src/
-│   ├── components/
-│   │   └── SeamlessScroll.vue        # 核心无缝滚动组件
-│   ├── composables/
-│   │   └── useSeamlessScroll.ts      # Headless 滚动引擎 Composable
-│   ├── types.ts                      # 完整 TypeScript 类型定义
-│   ├── utils.ts                      # 纯工具函数与 SSR 安全守卫
-│   └── index.ts                      # 库入口（组件、插件、Composable、类型导出）
-├── playground/                       # 本地交互式演示站点（含多场景示例与 ECharts 演示）
-├── docs/assets/                      # README 界面预览截图
-├── tests/                            # Vitest 单元测试套件（utils / composable / component）
-├── vite.config.ts                    # 库模式（ESM/CJS/UMD + d.ts）与演示站构建配置
-├── vitest.config.ts                  # Vitest + happy-dom 测试配置
-├── eslint.config.js                  # ESLint 9 Flat Config
-├── tsconfig.lib.json                 # 组件库类型检查配置
-├── tsconfig.app.json                 # Playground 与测试类型检查配置
-├── package.json
-├── LICENSE
-└── README.md
-```
-
----
-
-## 本地开发、测试与构建
-
-本项目使用 **pnpm** 管理依赖与脚本：
-
-```bash
-# 安装依赖
-pnpm install
-
-# 启动本地交互式 Playground 开发服务器
-pnpm dev
-
-# 运行单元测试（单次执行 / 监听模式）
-pnpm test:run
-pnpm test
-
-# TypeScript 类型检查（同时校验组件库与 Playground/测试）
-pnpm typecheck
-
-# ESLint 代码规范检查
-pnpm lint
-
-# 构建组件库产物（输出至 dist/：index.js, index.cjs, index.umd.js, index.d.ts, style.css）
-pnpm build:lib
-# 或直接执行默认构建命令（等价于 pnpm build:lib）
-pnpm build
-
-# 构建交互式 Playground 静态站点（输出至 dist-demo/）
-pnpm build:demo
-
-# 本地预览构建后的 Playground
-pnpm preview
 ```
 
 ---
