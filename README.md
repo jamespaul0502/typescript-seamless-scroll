@@ -12,6 +12,20 @@
 
 ---
 
+## 界面预览
+
+内置基于 Vue 3 + TypeScript 打造的交互式 Playground，提供 **8 个完整场景示例**（执行 `pnpm dev` 即可在本地体验全部演示与实时调参）：
+
+| 01 综合交互实验室（全参数调控与实时遥测） | 03 横向图片卡片与原生点击（`copyNum="auto"`） |
+| :---: | :---: |
+| ![综合交互实验室](./docs/assets/preview-live-lab.png) | ![横向图片卡片与点击](./docs/assets/preview-image-cards.png) |
+
+| 06 ECharts 动态图表无缝滚动（主/克隆双轨道活图表） | 08 单步停顿公告栏 & Headless `useSeamlessScroll` |
+| :---: | :---: |
+| ![ECharts 动态图表无缝滚动](./docs/assets/preview-echarts.png) | ![单步停顿公告栏与 Composable](./docs/assets/preview-single-step.png) |
+
+---
+
 ## 核心特性
 
 - **真实 VNode 渲染（告别 `v-html`）**：主轨道与克隆轨道均由 Vue 原生渲染，天然保留 `@click` 等原生事件、响应式数据原地更新以及子组件生命周期，彻底消除 XSS 风险。
@@ -630,6 +644,7 @@ TypescriptSeamlessScroll/
 │   ├── utils.ts                      # 纯工具函数与 SSR 安全守卫
 │   └── index.ts                      # 库入口（组件、插件、Composable、类型导出）
 ├── playground/                       # 本地交互式演示站点（含多场景示例与 ECharts 演示）
+├── docs/assets/                      # README 界面预览截图
 ├── tests/                            # Vitest 单元测试套件（utils / composable / component）
 ├── vite.config.ts                    # 库模式（ESM/CJS/UMD + d.ts）与演示站构建配置
 ├── vitest.config.ts                  # Vitest + happy-dom 测试配置
